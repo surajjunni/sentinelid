@@ -32,6 +32,64 @@ function catChip(c) {
   return `<span class="cat ${hot ? "hot" : ""}">${esc(c)}</span>`;
 }
 
+// Best-effort: services known to have shut down (so "change password there"
+// would be pointless). Small, conservative list — extend as needed.
+const DEFUNCT = new Set(["dubsmash.com", "dunzo.com", "google+", "plus.google.com"]);
+const DEFUNCT_NAME = /dubsmash|dunzo|google\+|myspace|friendster|orkut/i;
+// Aggregated credential dumps / combolists / stealer lists — not real sites.
+const COMBO = /combo|cit0day|collection\s*#|unique email|stealer|antipublic|exploit\.?in|compilation|naz\.?api|\blist\b|\bdump\b/i;
+
+function classifyBreach(b) {
+  const name = (b.name || "").toLowerCase();
+  const domain = (b.domain || "").toLowerCase();
+  const hasPw = (b.data_classes || []).some((c) => /password/i.test(c));
+  const hexish = /^[0-9a-f]{16,}$/.test(name.replace(/[^0-9a-f]/g, "")) && name.replace(/[^0-9a-f]/g, "").length >= 16;
+  let kind;
+  if (!domain || hexish || COMBO.test(name)) kind = "aggregated";
+  else if (DEFUNCT.has(domain) || DEFUNCT_NAME.test(name)) kind = "defunct";
+  else kind = "active";
+  return { kind, hasPw, domain };
+}
+
+function breachAction(c) {
+  if (c.kind === "aggregated")
+    return `<div class="baction aggregated">🗂️ Aggregated credential list — not a site you can visit. <strong>Change any password you reused elsewhere.</strong></div>`;
+  if (c.kind === "defunct")
+    return `<div class="baction defunct">⚫ This service has shut down — nothing to change there. If you reused that password, change it on your live accounts.</div>`;
+  if (c.hasPw)
+    return `<div class="baction active">🔑 Password exposed. <a href="https://${esc(c.domain)}" target="_blank" rel="noopener">Change your password on ${esc(c.domain)} →</a> and anywhere you reused it.</div>`;
+  return `<div class="baction active">No password in this leak — lower risk. <a href="https://${esc(c.domain)}" target="_blank" rel="noopener">Review the account →</a></div>`;
+}
+
+function renderBreachChip(b) {
+  const c = classifyBreach(b);
+  const statusLabel = c.kind === "active" ? "Active site" : c.kind === "defunct" ? "Shut down" : "Aggregated list";
+  return `<div class="breach-chip">
+    <div class="bchip-head">
+      <span class="bname">${esc(b.name)}</span>
+      <span class="bstatus ${c.kind}">${statusLabel}</span>
+    </div>
+    <span class="muted sm">${b.breach_date ? esc(b.breach_date) : ""}${b.domain ? " · " + esc(b.domain) : ""}</span>
+    <div class="cats">${(b.data_classes || []).map(catChip).join("") || '<span class="cat">unknown</span>'}</div>
+    ${breachAction(c)}
+  </div>`;
+}
+
+function triage(breaches) {
+  let active = 0, defunct = 0, aggregated = 0, pwLive = 0;
+  breaches.forEach((b) => {
+    const c = classifyBreach(b);
+    if (c.kind === "active") { active++; if (c.hasPw) pwLive++; }
+    else if (c.kind === "defunct") defunct++;
+    else aggregated++;
+  });
+  const parts = [];
+  if (active) parts.push(`<span class="t-act"><strong>${active}</strong> active site${active > 1 ? "s" : ""} to fix${pwLive ? ` (${pwLive} leaked a password)` : ""}</span>`);
+  if (defunct) parts.push(`<span class="t-def"><strong>${defunct}</strong> shut down — no action there</span>`);
+  if (aggregated) parts.push(`<span class="t-agg"><strong>${aggregated}</strong> aggregated list${aggregated > 1 ? "s" : ""} — rotate reused passwords</span>`);
+  return `<div class="triage">${parts.join("")}</div>`;
+}
+
 async function checkEmail() {
   const email = $("email").value.trim();
   if (!$("consent").checked) { flash("Please confirm this is your own email address."); return; }
@@ -64,13 +122,10 @@ function renderCheck(d) {
 
   const r = d.risk || {};
   const pct = Math.min(100, (r.score || 0) * 11);
-  const breaches = (d.breaches || []).slice(0, 25).map((b) => `
-    <div class="breach-chip">
-      <span class="bname">${esc(b.name)}</span>
-      <span class="muted sm">${b.breach_date ? " · " + esc(b.breach_date) : ""}${b.domain ? " · " + esc(b.domain) : ""}</span>
-      <div class="cats">${(b.data_classes || []).map(catChip).join("") || '<span class="cat">unknown</span>'}</div>
-    </div>`).join("");
-  const more = (d.breaches || []).length > 25 ? `<p class="muted sm">…and ${d.breaches.length - 25} more.</p>` : "";
+  const allBreaches = d.breaches || [];
+  const triageHtml = triage(allBreaches);
+  const breaches = allBreaches.slice(0, 25).map(renderBreachChip).join("");
+  const more = allBreaches.length > 25 ? `<p class="muted sm">…and ${allBreaches.length - 25} more.</p>` : "";
 
   return `
     <div class="verdict pwned"><span class="vicon">⚠️</span> ${esc(d.note)}</div>
@@ -81,6 +136,8 @@ function renderCheck(d) {
       <div class="meter"><span style="width:${pct}%"></span></div>
       <ul class="risk-reasons">${(r.reasons || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
     </div>
+    <div class="steps-title">What actually needs action</div>
+    ${triageHtml}
     <div class="breach-chips">${breaches}</div>${more}
     <div class="steps-title">What to do now</div>
     <div class="guidance">${renderGuidanceBlocks(d.guidance)}</div>

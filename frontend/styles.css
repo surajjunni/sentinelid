@@ -147,6 +147,25 @@ input:focus, select:focus { outline: none; border-color: var(--brand); box-shado
 .cat { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: var(--surface-3); color: var(--text-dim); border: 1px solid var(--border-soft); }
 .cat.hot { background: rgba(248,113,113,.14); color: var(--bad); border-color: rgba(248,113,113,.3); }
 
+/* triage summary */
+.triage { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.triage > span { font-size: 12.5px; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); }
+.triage .t-act { color: var(--bad); border-color: rgba(248,113,113,.4); }
+.triage .t-def { color: var(--text-dim); }
+.triage .t-agg { color: var(--warn); border-color: rgba(251,191,36,.35); }
+
+/* per-breach status + action */
+.bchip-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bstatus { font-size: 10px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+.bstatus.active { color: var(--bad); border-color: rgba(248,113,113,.4); background: rgba(248,113,113,.1); }
+.bstatus.defunct { color: var(--text-faint); border-color: var(--border); background: var(--surface-3); }
+.bstatus.aggregated { color: var(--warn); border-color: rgba(251,191,36,.35); background: rgba(251,191,36,.1); }
+.baction { margin-top: 9px; font-size: 12.5px; line-height: 1.5; padding: 9px 11px; border-radius: 8px; background: var(--surface-3); border-left: 3px solid var(--border); }
+.baction.active { border-left-color: var(--bad); }
+.baction.defunct { border-left-color: var(--text-faint); color: var(--text-dim); }
+.baction.aggregated { border-left-color: var(--warn); }
+.baction a { color: var(--brand-ink); }
+
 .steps-title { margin: 18px 0 8px; font-size: 14px; font-weight: 600; }
 .steps { margin: 0; padding-left: 18px; }
 .steps li { font-size: 13.5px; margin: 5px 0; color: var(--text); }
