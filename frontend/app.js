@@ -32,10 +32,25 @@ function catChip(c) {
   return `<span class="cat ${hot ? "hot" : ""}">${esc(c)}</span>`;
 }
 
-// Best-effort: services known to have shut down (so "change password there"
-// would be pointless). Small, conservative list — extend as needed.
-const DEFUNCT = new Set(["dubsmash.com", "dunzo.com", "google+", "plus.google.com"]);
-const DEFUNCT_NAME = /dubsmash|dunzo|google\+|myspace|friendster|orkut/i;
+// Best-effort: breached services known to have shut down (so "change password
+// there" is pointless). Curated and conservative — add more as you confirm them.
+const DEFUNCT = new Set([
+  "dubsmash.com", "dunzo.com",
+  "plus.google.com", "google+",          // Google+ (closed 2019)
+  "friendster.com", "orkut.com",         // early social networks
+  "vine.co", "path.com",                 // Vine (2017), Path (2018)
+  "grooveshark.com",                     // music (2015)
+  "musical.ly",                          // merged into TikTok (2018)
+  "edmodo.com",                          // edtech (closed 2022)
+  "ticketfly.com",                       // ticketing (shut after 2018 breach)
+  "kooapp.com", "koo.com",               // Koo, Indian microblog (closed 2024)
+  "groups.yahoo.com",                    // Yahoo Groups (2020)
+  "iheart.com/vine", "stumbleupon.com",  // StumbleUpon (2018)
+  "klout.com",                           // Klout (2018)
+]);
+// Match by breach name too, but only distinctive tokens (avoid false hits like
+// "path" inside other words).
+const DEFUNCT_NAME = /dubsmash|dunzo|friendster|orkut|grooveshark|musical\.?ly|edmodo|ticketfly|stumbleupon|\bklout\b|google\+/i;
 // Aggregated credential dumps / combolists / stealer lists — not real sites.
 const COMBO = /combo|cit0day|collection\s*#|unique email|stealer|antipublic|exploit\.?in|compilation|naz\.?api|\blist\b|\bdump\b/i;
 
