@@ -35,5 +35,16 @@ button:disabled { opacity: .6; cursor: progress; }
 .brow { background: var(--surface-2); border: 1px solid var(--border); border-radius: 7px; padding: 7px 9px; font-size: 12.5px; }
 .brow .bn { font-weight: 600; } .brow .bc { color: var(--faint); font-size: 11px; margin-top: 2px; }
 .hint { font-size: 11.5px; color: var(--faint); margin-top: 10px; }
+button.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); margin-top: 12px; font-weight: 500; }
+button.secondary:hover { border-color: var(--brand); color: #fff; }
+.watch { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 14px; display: none; }
+.watch-head { font-size: 11px; text-transform: uppercase; letter-spacing: .4px; color: var(--faint); margin-bottom: 9px; }
+.watch-list { display: flex; flex-direction: column; gap: 7px; }
+.wrow { display: flex; align-items: center; gap: 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 7px; padding: 7px 10px; }
+.wrow .we { flex: 1; font-size: 12.5px; }
+.wrow .ws { font-size: 11px; color: var(--dim); }
+.wrow .ws.High, .wrow .ws.Critical { color: var(--bad); } .wrow .ws.clean { color: var(--ok); }
+.wrow .wx { width: auto; background: transparent; border: none; color: var(--faint); font-size: 13px; padding: 0 2px; cursor: pointer; }
+.wrow .wx:hover { color: var(--bad); }
 .foot { display: flex; justify-content: space-between; align-items: center; padding: 11px 16px; border-top: 1px solid var(--border); font-size: 11.5px; color: var(--faint); }
 .foot a { color: var(--brand); text-decoration: none; }

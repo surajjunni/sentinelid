@@ -12,9 +12,12 @@
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "permissions": [],
+  "permissions": ["storage", "alarms", "notifications"],
   "host_permissions": [
     "https://api.xposedornot.com/*",
     "https://cavalier.hudsonrock.com/*"
-  ]
+  ],
+  "background": {
+    "service_worker": "background.js"
+  }
 }
