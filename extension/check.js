@@ -49,11 +49,22 @@
     } catch (e) { return { ok: false }; }
   }
 
-  // One combined self-check. Returns { ok, breaches, stealer, risk } or {ok:false}.
+  // One combined self-check with partial-result handling: succeeds if at least
+  // one provider responds. `breachError` flags that the breach DB didn't answer.
+  // Returns { ok, breaches, breachError, stealer, risk } or { ok:false }.
   async function runCheck(email) {
     const [breaches, st] = await Promise.all([xposed(email), stealer(email)]);
-    if (breaches === null) return { ok: false };
-    return { ok: true, breaches, stealer: st, risk: riskOf(breaches, st.ok && st.found) };
+    const breachOk = breaches !== null;
+    const stealerOk = !!(st && st.ok);
+    if (!breachOk && !stealerOk) return { ok: false }; // both providers failed
+    const b = breachOk ? breaches : [];
+    return {
+      ok: true,
+      breaches: b,
+      breachError: !breachOk,
+      stealer: st,
+      risk: riskOf(b, stealerOk && st.found),
+    };
   }
 
   // --- Risk triage: classify each breach as active / defunct / aggregated ---

@@ -21,18 +21,24 @@ async function check() {
   if (!res.ok) return render(`<div class="verdict info">Lookup failed. Try again shortly.</div>`);
 
   lastEmail = email;
-  const { breaches, stealer: st, risk } = res;
-  const clean = breaches.length === 0 && !(st.ok && st.found);
+  const { breaches, stealer: st, risk, breachError } = res;
+  const stealerFound = st.ok && st.found;
+  const notice = breachError
+    ? `<div class="verdict info" style="margin-bottom:10px">⚠️ Breach database didn't respond — results may be incomplete.</div>` : "";
 
-  if (clean) {
+  if (breachError && breaches.length === 0 && !stealerFound) {
+    render(notice + `<div class="verdict info">Couldn't complete the check. Try again shortly.</div>` + watchBtn(email));
+  } else if (!breachError && breaches.length === 0 && !stealerFound) {
     render(`<div class="verdict clean">✅ Not found in any known breach${st.ok ? " or infostealer log" : ""}.</div>`
       + `<p class="hint">Good news. Monitor it so you're told if that changes.</p>` + watchBtn(email));
   } else {
     const pct = Math.min(100, risk.score * 11);
-    const stealerLine = st.ok && st.found
+    const header = breaches.length
+      ? `<div class="verdict pwned">⚠️ Found in ${breaches.length} known breach(es).</div>` : "";
+    const stealerLine = stealerFound
       ? `<div class="verdict pwned" style="margin-top:10px">🦠 In infostealer logs (${st.services} services) — a device may be infected. Run anti-malware + reset passwords.</div>` : "";
-    render(`
-      <div class="verdict pwned">⚠️ Found in ${breaches.length} known breach(es).</div>
+    render(notice + `
+      ${header}
       ${stealerLine}
       <div class="meter"><span style="width:${pct}%"></span></div>
       <div class="rlabel"><span>Exposure risk</span><span class="rlevel ${risk.level}">${risk.level}</span></div>
