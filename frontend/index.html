@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentinelID — know your exposure, take action</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="appbar">
+    <div class="appbar-inner">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4" class="chk"/></svg>
+        <div class="brand-text">
+          <strong>SentinelID</strong>
+          <span>Know your exposure. Take action.</span>
+        </div>
+      </div>
+      <nav class="tabs" id="tabs">
+        <button class="tab-btn active" data-tab="exposure">My exposure</button>
+        <button class="tab-btn" data-tab="monitor">Monitoring</button>
+        <button class="tab-btn" data-tab="respond">What to do</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================== MY EXPOSURE ===================== -->
+    <section class="panel active" id="panel-exposure">
+      <div class="hero">
+        <h1>Were your details caught in a leak?</h1>
+        <p class="lede">Check an email address <strong>you own</strong> against trusted free breach
+          databases. We never show the leaked data itself, and we can't look up anyone else's details.</p>
+      </div>
+
+      <div class="card check-card">
+        <div class="field-row">
+          <div class="field grow">
+            <label for="email">Your email address</label>
+            <input id="email" type="email" placeholder="you@example.com" autocomplete="email" />
+          </div>
+          <button id="checkBtn" class="btn btn-primary">Check exposure</button>
+        </div>
+        <label class="checkline"><input type="checkbox" id="consent" /> <span>This is my own email address.</span></label>
+        <div id="checkResult" class="result"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">Passport &amp; immigration self-check</h3>
+          <p class="muted sm">A reported Dec 2026 incident exposed records from several countries' immigration
+            systems. There's no public checker for it; these questions run entirely in your browser.</p>
+          <div id="assessQs" class="assess"></div>
+          <button id="assessBtn" class="btn btn-ghost">See my next steps</button>
+          <div id="assessResult" class="result"></div>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title">Get a second opinion (free)</h3>
+          <p class="muted sm">We already query XposedOrNot and Hudson Rock (stealer logs) for you above.
+            These three can't be queried automatically, they email the result to the address owner or are
+            web-only, so check them directly.</p>
+          <div class="linkouts" id="linkouts"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== MONITORING ===================== -->
+    <section class="panel" id="panel-monitor">
+      <div class="hero">
+        <h1>Stay ahead of the next leak</h1>
+        <p class="lede">Most people find out months late. Set up free ongoing monitoring and keep an eye on the
+          latest major breaches.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 class="card-title">Continuous monitoring (free)</h3>
+          <p class="muted sm">Mozilla Monitor watches your address against new breaches and emails you when
+            something appears, free for up to ~20 addresses.</p>
+          <a class="btn btn-ghost" href="https://monitor.mozilla.org" target="_blank" rel="noopener">Set up Mozilla Monitor →</a>
+          <p class="muted sm note">A built-in watchlist with hashed identifiers is on the roadmap for this app.</p>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Why it matters</h3>
+          <ul class="bullets">
+            <li>Leaked credentials get traded and reused for months after a breach.</li>
+            <li>Early alerts let you change passwords before accounts are taken over.</li>
+            <li>Ongoing checks catch breaches that happen <em>after</em> your last manual check.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Recent major breaches</h3>
+        <p class="muted sm">Public catalog from Have I Been Pwned, newest first.</p>
+        <div id="recentBreaches" class="breach-feed">Loading…</div>
+      </div>
+    </section>
+
+    <!-- ===================== RESPOND ===================== -->
+    <section class="panel" id="panel-respond">
+      <div class="hero">
+        <h1>What to do if your data is leaked</h1>
+        <p class="lede">Concrete steps and the official places to report, by situation.</p>
+      </div>
+      <div class="card">
+        <div id="guidance" class="guidance">Loading…</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>SentinelID · self-check only · we query authorized sources and never host leaked data.</span>
+    <span id="footAttrib" class="muted"></span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

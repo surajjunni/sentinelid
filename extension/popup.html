@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="top">
+    <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4" class="chk"/></svg>
+    <div><strong>SentinelID</strong><span>Check your exposure</span></div>
+  </header>
+
+  <div class="body">
+    <label for="email">Your email address</label>
+    <input id="email" type="email" placeholder="you@example.com" autocomplete="off" />
+    <label class="consent"><input type="checkbox" id="consent" /> <span>This is my own email.</span></label>
+    <button id="checkBtn">Check exposure</button>
+    <div id="result" class="result"></div>
+  </div>
+
+  <footer class="foot">
+    <a id="dash" href="#" target="_blank" rel="noopener">Open full dashboard →</a>
+    <span>self-check only</span>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
