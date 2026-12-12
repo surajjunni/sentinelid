@@ -18,6 +18,16 @@ document.querySelectorAll(".tab-btn").forEach((btn) => {
   });
 });
 
+// Deep-link support: #monitor / #respond / #exposure (e.g. from the extension).
+function activateTabFromHash() {
+  const name = (location.hash || "").replace("#", "");
+  if (!name) return;
+  const btn = document.querySelector(`.tab-btn[data-tab="${name}"]`);
+  if (btn) btn.click();
+}
+activateTabFromHash();
+window.addEventListener("hashchange", activateTabFromHash);
+
 // ---------------- Exposure self-check ----------------
 function renderGuidanceBlocks(g) {
   if (!g) return "";

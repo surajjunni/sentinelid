@@ -7,25 +7,68 @@
 <body>
   <header class="top">
     <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3Z"/><path d="m9 12 2 2 4-4" class="chk"/></svg>
-    <div><strong>SentinelID</strong><span>Check your exposure</span></div>
+    <div class="brand-txt"><strong>SentinelID</strong><span>Know your exposure. Take action.</span></div>
+    <button id="gear" class="iconbtn" title="Open full dashboard" aria-label="Open full dashboard">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+    </button>
   </header>
 
-  <div class="body">
-    <label for="email">Your email address</label>
-    <input id="email" type="email" placeholder="you@example.com" autocomplete="off" />
-    <label class="consent"><input type="checkbox" id="consent" /> <span>This is my own email.</span></label>
-    <button id="checkBtn">Check exposure</button>
-    <div id="result" class="result"></div>
+  <!-- ============ HOME (hub menu) ============ -->
+  <section id="view-home" class="view active">
+    <div id="statusCard" class="status-card">
+      <span class="sc-label">Personal exposure status</span>
+      <strong class="sc-value" id="scValue">Not checked yet</strong>
+      <span class="sc-sub" id="scSub">Run a check to see if your email is in a known breach.</span>
+    </div>
 
-    <div id="watchSection" class="watch">
+    <nav class="menu">
+      <button class="menu-item" data-go="check">
+        <span class="mi-icon">🔎</span>
+        <span class="mi-txt"><b>Check my exposure</b><i>Email and infostealer breach checks</i></span>
+        <span class="mi-chev">›</span>
+      </button>
+      <button class="menu-item" data-link="monitor">
+        <span class="mi-icon">📡</span>
+        <span class="mi-txt"><b>Recent data leaks</b><i>Newly reported security incidents</i></span>
+        <span class="mi-chev out">↗</span>
+      </button>
+      <button class="menu-item" data-go="watch">
+        <span class="mi-icon">🔔</span>
+        <span class="mi-txt"><b>My watchlist</b><i>Monitor your identifiers on this device</i></span>
+        <span class="mi-chev">›</span>
+      </button>
+      <button class="menu-item" data-link="respond">
+        <span class="mi-icon">🧭</span>
+        <span class="mi-txt"><b>Take action</b><i>Recovery, reporting and removal steps</i></span>
+        <span class="mi-chev out">↗</span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- ============ CHECK ============ -->
+  <section id="view-check" class="view">
+    <button class="back" data-back>‹ Back</button>
+    <div class="body">
+      <label for="email">Your email address</label>
+      <input id="email" type="email" placeholder="you@example.com" autocomplete="off" />
+      <label class="consent"><input type="checkbox" id="consent" /> <span>This is my own email.</span></label>
+      <button id="checkBtn">Check exposure</button>
+      <div id="result" class="result"></div>
+    </div>
+  </section>
+
+  <!-- ============ WATCHLIST ============ -->
+  <section id="view-watch" class="view">
+    <button class="back" data-back>‹ Back</button>
+    <div class="body">
       <div class="watch-head">Monitored on this device</div>
       <div id="watchList" class="watch-list"></div>
+      <p class="hint" id="watchEmpty">Nothing monitored yet. Run a check, then tap “Monitor this email”. The list never leaves this device.</p>
     </div>
-  </div>
+  </section>
 
   <footer class="foot">
-    <a id="dash" href="#" target="_blank" rel="noopener">Open full dashboard →</a>
-    <span>self-check only</span>
+    <span class="foot-lock">🔒 Privacy-first · self-check only</span>
   </footer>
 
   <script src="check.js"></script>
