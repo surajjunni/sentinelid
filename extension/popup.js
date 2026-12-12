@@ -31,18 +31,45 @@ async function check() {
     const pct = Math.min(100, risk.score * 11);
     const stealerLine = st.ok && st.found
       ? `<div class="verdict pwned" style="margin-top:10px">🦠 In infostealer logs (${st.services} services) — a device may be infected. Run anti-malware + reset passwords.</div>` : "";
-    const rows = breaches.slice(0, 30).map((b) => `
-      <div class="brow"><span class="bn">${esc(b.name)}</span>${b.date ? ` <span class="bc">· ${esc(b.date)}</span>` : ""}
-        <div class="bc">${esc((b.data_classes || []).join(", ") || "unknown")}</div></div>`).join("");
     render(`
       <div class="verdict pwned">⚠️ Found in ${breaches.length} known breach(es).</div>
       ${stealerLine}
       <div class="meter"><span style="width:${pct}%"></span></div>
       <div class="rlabel"><span>Exposure risk</span><span class="rlevel ${risk.level}">${risk.level}</span></div>
-      <div class="blist">${rows}</div>
+      ${triageSummary(breaches)}
+      <div class="blist">${breaches.slice(0, 40).map(breachRow).join("")}</div>
       <p class="hint">Change exposed passwords, enable 2FA, see the dashboard for full steps.</p>` + watchBtn(email));
   }
   wireWatchBtn();
+}
+
+function triageSummary(breaches) {
+  let active = 0, defunct = 0, aggregated = 0, pwLive = 0;
+  breaches.forEach((b) => {
+    const c = SentinelCheck.classifyBreach(b);
+    if (c.kind === "active") { active++; if (c.hasPw) pwLive++; }
+    else if (c.kind === "defunct") defunct++; else aggregated++;
+  });
+  const parts = [];
+  if (active) parts.push(`<span class="tp act"><b>${active}</b> to fix${pwLive ? ` · ${pwLive} pw` : ""}</span>`);
+  if (defunct) parts.push(`<span class="tp def"><b>${defunct}</b> shut down</span>`);
+  if (aggregated) parts.push(`<span class="tp agg"><b>${aggregated}</b> list${aggregated > 1 ? "s" : ""}</span>`);
+  return `<div class="triage">${parts.join("")}</div>`;
+}
+
+function breachRow(b) {
+  const c = SentinelCheck.classifyBreach(b);
+  const label = c.kind === "active" ? "Active" : c.kind === "defunct" ? "Shut down" : "List";
+  let action;
+  if (c.kind === "aggregated") action = "Not a site — rotate any reused password.";
+  else if (c.kind === "defunct") action = "Shut down — change the password only where you reused it.";
+  else if (c.hasPw) action = `🔑 Password leaked — <a href="https://${esc(c.domain)}" target="_blank" rel="noopener">change it on ${esc(c.domain)}</a> + reuses.`;
+  else action = "No password here — lower risk.";
+  return `<div class="brow">
+    <div class="brow-head"><span class="bn">${esc(b.name)}</span><span class="bstatus ${c.kind}">${label}</span></div>
+    <div class="bc">${esc((b.data_classes || []).slice(0, 5).join(", ") || "unknown")}</div>
+    <div class="baction ${c.kind}">${action}</div>
+  </div>`;
 }
 
 function watchBtn(email) {

@@ -56,5 +56,27 @@
     return { ok: true, breaches, stealer: st, risk: riskOf(breaches, st.ok && st.found) };
   }
 
-  root.SentinelCheck = { EMAIL_RE, riskOf, xposed, stealer, runCheck };
+  // --- Risk triage: classify each breach as active / defunct / aggregated ---
+  const DEFUNCT = new Set([
+    "dubsmash.com", "dunzo.com", "plus.google.com", "google+",
+    "friendster.com", "orkut.com", "vine.co", "path.com", "grooveshark.com",
+    "musical.ly", "edmodo.com", "ticketfly.com", "kooapp.com", "koo.com",
+    "groups.yahoo.com", "stumbleupon.com", "klout.com",
+  ]);
+  const DEFUNCT_NAME = /dubsmash|dunzo|friendster|orkut|grooveshark|musical\.?ly|edmodo|ticketfly|stumbleupon|\bklout\b|google\+/i;
+  const COMBO = /combo|cit0day|collection\s*#|unique email|stealer|antipublic|exploit\.?in|compilation|naz\.?api|\blist\b|\bdump\b/i;
+
+  function classifyBreach(b) {
+    const name = (b.name || "").toLowerCase();
+    const domain = (b.domain || "").toLowerCase();
+    const hasPw = (b.data_classes || []).some((c) => /password/i.test(c));
+    const hexish = /^[0-9a-f]{16,}$/.test(name.replace(/[^0-9a-f]/g, "")) && name.replace(/[^0-9a-f]/g, "").length >= 16;
+    let kind;
+    if (!domain || hexish || COMBO.test(name)) kind = "aggregated";
+    else if (DEFUNCT.has(domain) || DEFUNCT_NAME.test(name)) kind = "defunct";
+    else kind = "active";
+    return { kind, hasPw, domain };
+  }
+
+  root.SentinelCheck = { EMAIL_RE, riskOf, xposed, stealer, runCheck, classifyBreach };
 })(self);
