@@ -8,10 +8,10 @@ const ALARM = "sentinel-recheck";
 const PERIOD_MIN = 720; // 12h
 
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.alarms.create(ALARM, { periodMinutes: PERIOD_MIN, delayInMinutes: 1 });
+  chrome.alarms.create(ALARM, { periodInMinutes: PERIOD_MIN, delayInMinutes: 1 });
 });
 chrome.runtime.onStartup.addListener(() => {
-  chrome.alarms.create(ALARM, { periodMinutes: PERIOD_MIN });
+  chrome.alarms.create(ALARM, { periodInMinutes: PERIOD_MIN });
 });
 
 chrome.alarms.onAlarm.addListener((a) => {
